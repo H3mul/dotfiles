@@ -319,16 +319,18 @@ function win_path_to_wsl () {
 
 {{ if lookPath "gh" -}}
 shipit() {
-  local msg="${1:-$(git log -1 --format=%s)}" start b
+  local msg="${1:-$(git log -1 --format=%s)}" start b base
   start="$(git branch --show-current)"
-  if [[ $start == main ]]; then b="chore/$(date +%s)"; git checkout -qb "$b" || return; else b="$start"; fi
+  base="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)" || return
+  if [[ $start == $base ]]; then b="chore/$(date +%s)"; git checkout -qb "$b" || return; else b="$start"; fi
+  git push -q -u origin "$b" &&   # push first so gh pr create doesn't ask where to push
   gh pr create --fill --title "$msg" --body "" &&
   gh pr merge --squash || return   # add --admin to bypass required checks, if you're allowed
   # Already on a feature branch: stop here, leave it checked out.
-  [[ $start == main ]] || return 0
-  # Not --delete-branch: gh then tries its own ff-only pull of main, which fails when local main
+  [[ $start == $base ]] || return 0
+  # Not --delete-branch: gh then tries its own ff-only pull of main, which fails when local $base
   # carried the (now squashed) commits. Sync by hard reset instead; those commits live in the PR.
-  git checkout -q main && git fetch -q origin main && git reset -q --hard origin/main &&
+  git checkout -q "$base" && git fetch -q origin "$base" && git reset -q --hard "origin/$base" &&
   git branch -qD "$b" && git push -q origin --delete "$b"
 }
 {{- end }}
