@@ -157,3 +157,7 @@ google-drive
 {{ if not (stat (joinPath .chezmoi.homeDir ".claude-mem" "claude-mem.db")) }}
 .chezmoiscripts/*-initial-mem-sync-import.sh
 {{- end }}
+
+{{ if or (eq (lookPath "openspec") "") (not (stat (joinPath .chezmoi.homeDir "openspec" "scripts" "sync-stores.sh"))) }}
+.chezmoiscripts/*-sync-openspec-stores.sh
+{{- end }}

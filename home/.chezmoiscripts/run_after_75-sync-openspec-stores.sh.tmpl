@@ -1,0 +1,10 @@
+#!{{ lookPath "bash" }}
+set -eu
+
+source {{ .chezmoi.workingTree }}/scripts/common.sh
+
+log_task Setting up openspec monorepo git hooks
+{{ .chezmoi.homeDir }}/openspec/scripts/sync-stores.sh --install-hooks
+
+log_task Running openspec monorepo store sync
+{{ .chezmoi.homeDir }}/openspec/scripts/sync-stores.sh
