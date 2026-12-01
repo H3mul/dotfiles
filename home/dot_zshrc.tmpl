@@ -319,7 +319,7 @@ function win_path_to_wsl () {
 
 {{ if lookPath "gh" -}}
 shipit() {
-  local msg="${1:?commit/PR title}" start b
+  local msg="${1:-$(git log -1 --format=%s)}" start b
   start="$(git branch --show-current)"
   if [[ $start == main ]]; then b="chore/$(date +%s)"; git checkout -qb "$b" || return; else b="$start"; fi
   gh pr create --fill --title "$msg" --body "" &&
