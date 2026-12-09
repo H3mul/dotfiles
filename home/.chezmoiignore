@@ -8,7 +8,12 @@
 !.gitconfig
 !.chezmoiscripts
 !.chezmoiscripts/71-install-claude-plugins.sh
+!.chezmoiscripts/76-install-claude-mem.sh
 {{- end }}
+
+{{ if not .workspace }}
+.chezmoiscripts/*-install-claude-mem.sh
+{{ end }}
 
 {{ if not .is_arch }}
 .chezmoiscripts/*-install-yay.sh

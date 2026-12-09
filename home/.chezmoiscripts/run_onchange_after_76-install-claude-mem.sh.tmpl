@@ -1,0 +1,20 @@
+#!{{ lookPath "bash" }}
+# claude-mem {{ if lookPath "claude-mem" }}{{ output "claude-mem" "--version" | trim }}{{ end }} (rerun on a version change)
+
+set -eu
+
+source {{ .chezmoi.workingTree }}/scripts/common.sh
+
+if ! command -v claude-mem >/dev/null 2>&1; then
+    log_task claude-mem not found, skipping
+    exit 0
+fi
+
+# One --ide per call. --provider claude uses the Anthropic plan and keeps the unattended run from prompting for a provider;
+# CLAUDE_MEM_ONLINE_OPTIN=false skips the cmem.ai trial and signup offer.
+export CLAUDE_MEM_ONLINE_OPTIN=false
+log_task Installing claude-mem for Claude Code and OpenCode...
+for ide in claude-code opencode; do
+    log_cmd claude-mem install --ide "${ide}" --provider claude || true
+done
+log_success Done
