@@ -8,6 +8,16 @@
 	template = ~/.gitmessage
 {{ end -}}
 
+{{ if .workspace -}}
+# TA pod: every push goes through the git gate, whatever tool makes it (ws, mem-sync, plain git). Fetches stay on GitHub.
+# A repo the gate does not serve is refused by the gate. The ssh forms are listed because `insteadOf` (below) would
+# otherwise turn them into https first and skip this rule.
+[url "{{ env "TG_GIT_GATE" | default "http://terracotta-gate:8081" }}/git/"]
+    pushInsteadOf = https://github.com/
+    pushInsteadOf = git@github.com:
+    pushInsteadOf = ssh://git@github.com/
+{{ end -}}
+
 [core]
     attributesfile = ~/.gitattributes
 
