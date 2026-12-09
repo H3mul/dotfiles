@@ -5,7 +5,7 @@ set -eu
 
 global=$(cat <<'JSON'
 {
-  "devName": "h3mul-{{ .chezmoi.hostname }}",
+  "devName": "{{ if .workspace }}ta-workspace{{ else }}h3mul-{{ .chezmoi.hostname }}{{ end }}",
   "claudeMemDbPath": "{{ .chezmoi.homeDir }}/.claude-mem/claude-mem.db",
   "autoDiscover": true,
   "evictionStrategy": "passive",

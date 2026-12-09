@@ -1,6 +1,4 @@
 {
-  "model": "haiku",
-  "availableModels": ["haiku", "sonnet"],
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
   },
@@ -62,7 +60,10 @@
   "attribution": {
     "commit": "",
     "pr": ""
-  },
+  }
+{{- if not .workspace }},
+  "model": "haiku",
+  "availableModels": ["haiku", "sonnet"],
   "theme": "dark-ansi",
   "sandbox": {
     "enabled": true,
@@ -72,4 +73,5 @@
       "allowLocalBinding": true
     }
   }
+{{- end }}
 }

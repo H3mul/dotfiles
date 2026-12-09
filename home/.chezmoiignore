@@ -1,3 +1,15 @@
+{{ if .workspace }}
+{{- /* TA workspace pod: ignore everything, un-ignore only the allowlist */}}
+**
+!.claude
+!.claude/settings.json
+!.claude-mem-sync
+!.claude-mem-sync/config.json
+!.gitconfig
+!.chezmoiscripts
+!.chezmoiscripts/71-install-claude-plugins.sh
+{{- end }}
+
 {{ if not .is_arch }}
 .chezmoiscripts/*-install-yay.sh
 {{- end }}

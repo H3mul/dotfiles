@@ -57,7 +57,7 @@
 [mergetool]
     prompt = false
     
-{{- if lookPath "gh" }}
+{{- if and (not .workspace) (lookPath "gh") }}
 [credential "https://github.com"]
     helper =
     helper = !/usr/bin/gh auth git-credential

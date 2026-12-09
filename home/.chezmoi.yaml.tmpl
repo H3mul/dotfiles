@@ -4,17 +4,28 @@
 {{- $github_user := "h3mul" -}}
 {{- $install_optional_apps := false -}}
 
+{{- /* TA workspace pod: env flag, or a root-owned marker baked into the image (accident guard, not a security boundary) */ -}}
+{{- $workspace := or (env "TA_WORKSPACE" | not | not) (stat "/etc/ta-workspace" | not | not) -}}
+{{- if $workspace -}}
+{{-   if not (and (env "TA_GIT_NAME") (env "TA_GIT_EMAIL")) -}}
+{{-     fail "workspace mode needs TA_GIT_NAME and TA_GIT_EMAIL" -}}
+{{-   end -}}
+{{-   $name = env "TA_GIT_NAME" -}}
+{{-   $email = env "TA_GIT_EMAIL" -}}
+{{-   $install_optional_apps = false -}}
+{{- end -}}
+
 {{- /* Pull data from chezmoi config */ -}}
-{{- if hasKey . "name" -}}
+{{- if and (not $workspace) (hasKey . "name") -}}
 {{-   $name = .name -}}
 {{- end -}}
-{{- if hasKey . "email" -}}
+{{- if and (not $workspace) (hasKey . "email") -}}
 {{-   $email = .email -}}
 {{- end -}}
 {{- if hasKey . "github_user" -}}
 {{-   $github_user = .github_user -}}
 {{- end -}}
-{{- if hasKey . "install_optional_apps" -}}
+{{- if and (not $workspace) (hasKey . "install_optional_apps") -}}
 {{-   $install_optional_apps = .install_optional_apps -}}
 {{- end -}}
 
@@ -28,8 +39,8 @@
 {{- end -}}
 
 {{- $chezmoiForce := or (has "--force" .chezmoi.args) (has "--force=true" .chezmoi.args) -}}
-{{- $interactive := and stdinIsATTY (not $chezmoiForce) -}}
-{{- $headless := or (env "SSH_CLIENT" | not | not) (not (or (env "DISPLAY") (env "WAYLAND_DISPLAY"))) -}}
+{{- $interactive := and stdinIsATTY (not $chezmoiForce) (not $workspace) -}}
+{{- $headless := or $workspace (env "SSH_CLIENT" | not | not) (not (or (env "DISPLAY") (env "WAYLAND_DISPLAY"))) -}}
 {{- $wsl := or (env "WSL_DISTRO_NAME") (env "IS_WSL") | not | not -}}
 {{- $is_arch := or (eq $osid "linux-archarm") (or (eq $osid "linux-endeavouros") (eq $osid "linux-arch"))  -}}
 
@@ -110,6 +121,7 @@ data:
   is_headless: {{ or $headless $wsl }}
   is_arch: {{ $is_arch }}
   install_optional_apps: {{ $install_optional_apps }}
+  workspace: {{ $workspace }}
 
   nvim_home: ".config/nvim"
   

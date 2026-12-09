@@ -3,13 +3,15 @@
 [include]
     path = ~/.gitconfig.local
 
+{{ if not .workspace -}}
 [commit]
 	template = ~/.gitmessage
+{{ end -}}
 
 [core]
     attributesfile = ~/.gitattributes
 
-{{- if lookPath "difft" }}
+{{- if and (not .workspace) (lookPath "difft") }}
 [diff]
     # Set difftastic as the default difftool, so we don't need to specify
     # `-t difftastic` every time.
