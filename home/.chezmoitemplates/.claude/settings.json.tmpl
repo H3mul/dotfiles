@@ -7,7 +7,7 @@
     "claude-mem-sync@claude-mem-sync": true,
     "mattpocock-skills@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "schlock@27b": true,
+    "schlock@27b": {{ if .workspace }}false{{ else }}true{{ end }},
     "super-cdp@super-cdp": true,
     "frugal-skills@frugal-skills": true,
     "typescript-lsp@claude-plugins-official": true,
