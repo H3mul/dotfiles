@@ -117,7 +117,12 @@
 
 {{ if eq (lookPath "zoekt-webserver") "" }}
 .chezmoiscripts/*-zoekt-webserver.sh
-dot_config/systemd/user/zoekt-webserver.service
+.config/systemd/user/zoekt-webserver.service
+{{- end }}
+
+{{ if eq (lookPath "supergateway") "" }}
+.config/supergateway
+.config/systemd/user/supergateway.service
 {{- end }}
 
 {{ if and (eq (lookPath "zed") "") (eq (lookPath "zeditor") "") }}

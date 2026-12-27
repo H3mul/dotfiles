@@ -1,0 +1,13 @@
+[Unit]
+Description=Supergateway MCP stdio to Streamable HTTP bridge
+
+[Install]
+WantedBy=default.target
+
+[Service]
+# Provides SUPERGATEWAY_API_KEY, which supergateway reads itself (keeps it out of argv)
+EnvironmentFile=%h/.config/supergateway/env
+ExecStart={{ lookPath "supergateway" }} --config %h/.config/supergateway/servers.json
+
+Restart=on-failure
+RestartSec=3s

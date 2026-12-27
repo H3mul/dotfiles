@@ -1,0 +1,11 @@
+{
+  "host": "127.0.0.1",
+  "port": 8765,
+  "outputTransport": "streamableHttp",
+  "mcpServers": {
+    "mitcad": {
+      "command": "/mnt/c/Program Files/Mitcad/bin/mitcad-cli.exe",
+      "args": ["mcp", "--connect"]
+    }
+  }
+}
