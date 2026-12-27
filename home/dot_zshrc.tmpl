@@ -93,6 +93,7 @@ autoload -Uz compinit
 bindkey -v
 export KEYTIMEOUT=1
 
+ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS+=(vi-forward-word-and-cmd)
 
 # Generic wrapper: runs the base widget (stripping '-and-cmd') and switches to vicmd
 function _vi-motion-and-cmd() {
@@ -111,14 +112,24 @@ function bindkey-vicmd-jump() {
   bindkey -M vicmd "$key" "$widget"
 }
 
+# Accept full ghost suggestion (if present) and move cursor to the end of the line
+function _accept-and-end-of-line() {
+  zle autosuggest-accept
+  zle end-of-line
+}
+zle -N _accept-and-end-of-line
+
+# Bind Alt + h/l/H/L
 bindkey-vicmd-jump '^[h' vi-backward-word
 bindkey-vicmd-jump '^[l' vi-forward-word
-bindkey-vicmd-jump '^[H' beginning-of-line
-bindkey-vicmd-jump '^[L' end-of-line
+
+bindkey -M viins '^[H' beginning-of-line
+bindkey -M vicmd '^[H' beginning-of-line
+bindkey -M viins '^[L' _accept-and-end-of-line
+bindkey -M vicmd '^[L' _accept-and-end-of-line
 
 bindkey '^?' backward-delete-char
 bindkey '^w' backward-kill-word
-# bindkey '^r' history-incremental-search-backward - conflicts with fzf ctrl r
 bindkey "^[[1;5C" forward-word
 bindkey "^[[1;5D" backward-word
 
@@ -181,8 +192,11 @@ zle -N down-line-or-beginning-search
 [[ -n "${key[Up]}"   ]] && bindkey -- "${key[Up]}"   up-line-or-beginning-search
 [[ -n "${key[Down]}" ]] && bindkey -- "${key[Down]}" down-line-or-beginning-search
 
-bindkey '^[k' up-line-or-beginning-search
-bindkey '^[j' down-line-or-beginning-search
+# bindkey '^r' history-incremental-search-backward - conflicts with fzf ctrl r
+bindkey -M viins '^[K' up-line-or-beginning-search
+bindkey -M viins '^[J' down-line-or-beginning-search
+bindkey -M vicmd '^[K' up-line-or-beginning-search
+bindkey -M vicmd '^[J' down-line-or-beginning-search
 
 bindkey '^S' sudo-command-line
 
