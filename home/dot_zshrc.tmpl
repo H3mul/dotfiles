@@ -93,15 +93,38 @@ autoload -Uz compinit
 bindkey -v
 export KEYTIMEOUT=1
 
-bindkey '^[l' forward-word
-bindkey '^[h' backward-word
-bindkey '^[L' end-of-line
-bindkey '^[H' beginning-of-line
+
+# Generic wrapper: runs the base widget (stripping '-and-cmd') and switches to vicmd
+function _vi-motion-and-cmd() {
+  local base_widget="${WIDGET%-and-cmd}"
+  zle "$base_widget"
+  zle vi-cmd-mode
+}
+
+# Helper to register and bind a key to "<widget>-and-cmd" in viins,
+# while keeping the regular motion active if pressed again in vicmd
+function bindkey-vicmd-jump() {
+  local key="$1"
+  local widget="$2"
+  zle -N "${widget}-and-cmd" _vi-motion-and-cmd
+  bindkey -M viins "$key" "${widget}-and-cmd"
+  bindkey -M vicmd "$key" "$widget"
+}
+
+bindkey-vicmd-jump '^[h' vi-backward-word
+bindkey-vicmd-jump '^[l' vi-forward-word
+bindkey-vicmd-jump '^[H' beginning-of-line
+bindkey-vicmd-jump '^[L' end-of-line
+
 bindkey '^?' backward-delete-char
 bindkey '^w' backward-kill-word
 # bindkey '^r' history-incremental-search-backward - conflicts with fzf ctrl r
 bindkey "^[[1;5C" forward-word
 bindkey "^[[1;5D" backward-word
+
+# for Orca terminal
+bindkey -M viins '^[b' backward-word
+bindkey -M viins '^[f' forward-word
 
 # From
 # https://wiki.archlinux.org/index.php/Zsh#Key_bindings
