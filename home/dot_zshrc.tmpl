@@ -368,7 +368,7 @@ shipit() {
   # Not --delete-branch: gh then tries its own ff-only pull of main, which fails when local $base
   # carried the (now squashed) commits. Sync by hard reset instead; those commits live in the PR.
   git checkout -q "$base" && git fetch -q origin "$base" && git reset -q --hard "origin/$base" &&
-  git branch -qD "$b" && git push -q origin --delete "$b"
+  git branch -qD "$b" && git push -q origin --delete "$b" || true
 }
 {{- end }}
 
